@@ -330,13 +330,37 @@ async function carregar() {
         <td data-label="Presença"><span class="status-badge ${statusClass}">${statusText}</span></td>
         <td data-label="Acomp." class="col-acomp">${item.acompanhantes || 0}</td>
         <td data-label="WhatsApp">${item.whatsapp || 'N/A'}</td>
-        <td data-label="Recado" style="font-size:0.85rem; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.observacao || ''}">
-          ${item.observacao || '-'}
+        <td data-label="Recado" class="col-recado" style="font-size:0.85rem; max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${item.observacao || 'Sem recado'}">
+          ${item.observacao || 'Sem recado'}
         </td>
       `;
+      const recadoCell = tr.querySelector('.col-recado');
+      if (recadoCell) {
+        recadoCell.addEventListener('click', function() {
+          const nome = item.name || 'Convidado';
+          const recado = item.observacao || 'Sem recado';
+          abrirModalRecado(nome, recado);
+        });
+      }
       lista.appendChild(tr);
     });
   } catch (e) { console.error(e); lista.innerHTML = '<tr><td colspan="6" style="text-align:center; color:red;">Erro ao carregar lista.</td></tr>'; }
+}
+
+function abrirModalRecado(nome, recado) {
+  const modal = document.getElementById('modalRecado');
+  if (!modal) return;
+  const titulo = document.getElementById('modalRecadoNome');
+  const texto = document.getElementById('modalRecadoTexto');
+  if (titulo) titulo.innerText = nome || 'Recado do convidado';
+  if (texto) texto.innerText = recado || '-';
+  modal.classList.add('open');
+}
+
+function fecharModalRecado() {
+  const modal = document.getElementById('modalRecado');
+  if (!modal) return;
+  modal.classList.remove('open');
 }
 
 async function confirmar() {
@@ -428,6 +452,7 @@ setInterval(updateCountdown, 1000);
 updateCountdown();
 atualizarAdminUI();
 initAcompanhantesChips();
+initRecadoModal();
 
 function initScrollReveal() {
   const elementos = document.querySelectorAll('.reveal-on-scroll');
@@ -533,6 +558,21 @@ function initAcompanhantesChips() {
     });
   }
   atualizarResumoAcompanhantes();
+}
+
+function initRecadoModal() {
+  const modal = document.getElementById('modalRecado');
+  const botaoFechar = document.getElementById('fecharModalRecadoBtn');
+  if (botaoFechar) {
+    botaoFechar.addEventListener('click', fecharModalRecado);
+  }
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        fecharModalRecado();
+      }
+    });
+  }
 }
 
 document.querySelectorAll('input, select, textarea').forEach(function(el) {
